@@ -1,0 +1,44 @@
+name: Daily AI Content Factory
+
+on:
+  schedule:
+    - cron: "30 3 * * *"   # 09:00 AM IST daily
+  workflow_dispatch:       # Manual Run button from mobile browser
+
+jobs:
+  build-video:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run content generation pipeline
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python main.py
+
+      - name: Upload generated video & script artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-short-package
+          path: |
+            output/final_short.mp4
+            output/captions.srt
+            output/content_package.json
+          if-no-files-found: ignore
+          
