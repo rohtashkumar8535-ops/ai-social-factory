@@ -4,7 +4,6 @@ from google import genai
 
 
 def generate_video_script(topic_data: dict) -> dict:
-    """Generate a 35-50s Hindi voiceover script, 4-5 scene prompts, and metadata."""
     api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key:
         raise ValueError("GEMINI_API_KEY environment variable is missing.")
@@ -12,16 +11,15 @@ def generate_video_script(topic_data: dict) -> dict:
     client = genai.Client(api_key=api_key)
 
     prompt = f"""
-You are a viral Hindi/Hinglish scriptwriter and visual director for 9:16 vertical Shorts/Reels.
+You are a funny Hindi/Hinglish comedy scriptwriter and cartoon scene planner for 9:16 vertical Reels/Shorts.
 Topic info:
 {json.dumps(topic_data, ensure_ascii=False)}
 
 Rules:
-- Language: Natural spoken Hindi (Devanagari script for voiceover so Hindi TTS pronounces words cleanly).
-- Hook: First 1-2 sentences must create instant curiosity.
-- Length: Around 95-125 Hindi words (fits ~38-48 seconds spoken at normal pace).
-- Factuality: Keep strictly accurate and non-misleading.
-- Scenes: Provide 4 or 5 scenes. Each scene must have a detailed English image prompt in a consistent cinematic illustration / 2D digital art style (no copyrighted character names).
+- Language: Natural, punchy spoken Hindi (Devanagari script) with light comedic timing.
+- Hook: First 1-2 sentences must grab attention immediately with humor or twist.
+- Length: Around 85-115 Hindi words (~32-42 seconds).
+- Scenes: Provide 4 or 5 scenes. Each scene must have an "image_prompt" describing a colorful funny 2D cartoon illustration with exaggerated expressions and bright comedy mood (original characters only, no copyrighted names).
 
 Return ONLY valid JSON with this exact structure:
 {{
@@ -30,16 +28,16 @@ Return ONLY valid JSON with this exact structure:
   "scenes": [
     {{
       "scene_number": 1,
-      "duration_sec": 9,
+      "duration_sec": 8,
       "narration_part": "...",
-      "image_prompt": "Vertical 9:16 cinematic digital illustration, ..."
+      "image_prompt": "Funny 2D cartoon illustration, expressive character, bright vibrant colors, vertical 9:16 composition, ..."
     }}
   ],
   "youtube_title": "...",
   "youtube_description": "...",
   "instagram_caption": "...",
   "facebook_caption": "...",
-  "hashtags": ["#RochakTathya", "#HindiFacts", "#Shorts"]
+  "hashtags": ["#ComedyReels", "#HindiFunny", "#DesiHumor"]
 }}
 """
     response = client.models.generate_content(
@@ -58,10 +56,10 @@ Return ONLY valid JSON with this exact structure:
 
 if __name__ == "__main__":
     sample = {
-        "mode": "evergreen",
-        "topic_title_hindi": "प्राचीन भारत की अनोखी बावड़ियां",
-        "core_fact_or_story": "Stepwells in Rajasthan and Gujarat stored water and cooled surrounding air naturally.",
-        "target_duration_sec": 42,
+        "mode": "funny_story",
+        "topic_title_hindi": "जब दोस्त ने बोला 2 मिनट में पहुंच रहा हूँ",
+        "core_fact_or_story": "Friend says 2 minutes away while still in bed, leading to a funny wait.",
+        "target_duration_sec": 38,
     }
     print(json.dumps(generate_video_script(sample), ensure_ascii=False, indent=2))
-  
+    
